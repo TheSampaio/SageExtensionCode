@@ -68,6 +68,16 @@ class DiagnosticPublisher {
     return firstLocation;
   }
 
+  /**
+   * Clears diagnostics made stale by deleting `uri`: its own entries, and everything a compilation
+   * of that file had published for other files.
+   */
+  forget(uri) {
+    this.collection.delete(uri);
+    for (const stale of diagnostics.forgetPublishedFile(this.published, uri.fsPath, (entry) => entry.fsPath))
+      this.collection.delete(stale);
+  }
+
   dispose() {
     this.collection.dispose();
   }

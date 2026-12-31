@@ -163,3 +163,26 @@ test("humanizes JSON lines in output while keeping program output", () => {
   assert.equal(lines[3], "  Suggestion: Use the owner before it is moved, or move it only on its last use.");
   assert.equal(lines[4], "[PASS] ok");
 });
+
+test("samePath ignores case and separators on Windows only", () => {
+  assert.equal(diagnostics.samePath(String.raw`C:\Proj\src\Main.sg`, "c:/proj/src/main.sg", "win32"), true);
+  assert.equal(diagnostics.samePath("/proj/src/Main.sg", "/proj/src/main.sg", "linux"), false);
+  assert.equal(diagnostics.samePath("/proj/src/../src/main.sg", "/proj/src/main.sg", "linux"), true);
+});
+
+test("forgetPublishedFile drops a deleted target and its stale entries", () => {
+  const published = new Map([
+    [String.raw`C:\proj\examples\broken.sg`, [String.raw`C:\proj\examples\broken.sg`, String.raw`C:\proj\std\text.sg`]],
+    [String.raw`C:\proj\src\main.sg`, [String.raw`C:\proj\src\main.sg`]]
+  ]);
+  const stale = diagnostics.forgetPublishedFile(published, String.raw`c:\PROJ\examples\broken.sg`, undefined, "win32");
+  assert.deepEqual(stale, [String.raw`C:\proj\examples\broken.sg`, String.raw`C:\proj\std\text.sg`]);
+  assert.deepEqual([...published.keys()], [String.raw`C:\proj\src\main.sg`]);
+});
+
+test("forgetPublishedFile removes a deleted file from other targets", () => {
+  const published = new Map([["/proj", [{ fsPath: "/proj/src/main.sg" }, { fsPath: "/proj/src/gone.sg" }]]]);
+  const stale = diagnostics.forgetPublishedFile(published, "/proj/src/gone.sg", (entry) => entry.fsPath, "linux");
+  assert.deepEqual(stale, []);
+  assert.deepEqual(published.get("/proj").map((entry) => entry.fsPath), ["/proj/src/main.sg"]);
+});

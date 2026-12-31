@@ -158,6 +158,10 @@ function activate(context) {
 
   const publisher = new DiagnosticPublisher();
   context.subscriptions.push(publisher);
+  // Deleted or renamed Sage files must not keep diagnostics in the Problems panel.
+  const sourceWatcher = vscode.workspace.createFileSystemWatcher("**/*.sg");
+  sourceWatcher.onDidDelete((uri) => publisher.forget(uri));
+  context.subscriptions.push(sourceWatcher);
 
   context.subscriptions.push(
     vscode.commands.registerCommand("sage.runFile", () => runCurrentFile(channel, publisher))
