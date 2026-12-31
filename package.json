@@ -1,0 +1,176 @@
+{
+  "name": "sage-lang",
+  "displayName": "Sage Programming Language",
+  "version": "0.20.0",
+  "description": "Sage language support, diagnostics, build and Graphify commands, and Test Explorer integration for Visual Studio Code.",
+  "publisher": "TheSampaio",
+  "license": "MIT",
+  "icon": "./icons/sage-icon.png",
+  "main": "./extension.js",
+  "scripts": {
+    "test": "node --test test/command.test.js test/manifest.test.js test/test-results.test.js test/grammar.test.js test/grammar-language.test.js test/diagnostics.test.js test/process.test.js test/project.test.js test/graphify.test.js",
+    "check": "node scripts/check.js",
+    "package": "vsce package --no-dependencies"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/TheSampaio/SageExtensionCode.git"
+  },
+  "bugs": {
+    "url": "https://github.com/TheSampaio/SageExtensionCode/issues"
+  },
+  "homepage": "https://github.com/TheSampaio/SageExtensionCode#readme",
+  "categories": [
+    "Programming Languages",
+    "Testing"
+  ],
+  "keywords": [
+    "sage",
+    "sage-lang",
+    "transpiler",
+    "systems",
+    "graphify"
+  ],
+  "engines": {
+    "vscode": "^1.75.0"
+  },
+  "activationEvents": [
+    "onLanguage:sage",
+    "workspaceContains:**/*.test.sg"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "sage",
+        "aliases": [
+          "Sage",
+          "sage"
+        ],
+        "extensions": [
+          ".sg"
+        ],
+        "icon": {
+          "light": "./icons/sage-file-icon.png",
+          "dark": "./icons/sage-file-icon.png"
+        },
+        "configuration": "./configurations/language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "sage",
+        "scopeName": "source.sg",
+        "path": "./syntaxes/sage.tmLanguage.json"
+      }
+    ],
+    "problemMatchers": [
+      {
+        "name": "sage",
+        "owner": "sage",
+        "fileLocation": [
+          "relative",
+          "${workspaceFolder}/src"
+        ],
+        "pattern": {
+          "regexp": "^(.+)\\((\\d+),(\\d+)\\): (error|warning) (S\\d+): (.*)$",
+          "file": 1,
+          "line": 2,
+          "column": 3,
+          "severity": 4,
+          "code": 5,
+          "message": 6
+        }
+      }
+    ],
+    "commands": [
+      {
+        "command": "sage.runFile",
+        "title": "Run Current File",
+        "category": "Sage"
+      },
+      {
+        "command": "sage.buildProject",
+        "title": "Build Project",
+        "category": "Sage"
+      },
+      {
+        "command": "sage.cleanBuild",
+        "title": "Clean Build",
+        "category": "Sage"
+      },
+      {
+        "command": "sage.graphify.build",
+        "title": "Graphify Build Index",
+        "category": "Sage"
+      },
+      {
+        "command": "sage.graphify.query",
+        "title": "Graphify Query",
+        "category": "Sage"
+      },
+      {
+        "command": "sage.graphify.symbol",
+        "title": "Graphify Find Symbol",
+        "category": "Sage"
+      },
+      {
+        "command": "sage.graphify.callers",
+        "title": "Graphify Find Callers",
+        "category": "Sage"
+      },
+      {
+        "command": "sage.graphify.contract",
+        "title": "Graphify Show Contract",
+        "category": "Sage"
+      }
+    ],
+    "configuration": {
+      "title": "Sage",
+      "properties": {
+        "sage.command": {
+          "type": "string",
+          "default": "sage",
+          "markdownDescription": "Command used to invoke the Sage compiler. Quote paths containing spaces, for example `dotnet \"C:/My Tools/Sage.dll\"`. The target `.sg` file is appended automatically."
+        },
+        "sage.testGlob": {
+          "type": "string",
+          "default": "**/*.test.sg",
+          "description": "Glob pattern used to discover Sage test files for the Test Explorer."
+        },
+        "sage.cleanBeforeRun": {
+          "type": "boolean",
+          "default": false,
+          "markdownDescription": "Pass `--clean` to the compiler for **Run Current File** and Test Explorer runs, deleting cached objects in `obj/` first. Needs Sage 0.36.2 or newer. Use **Sage: Clean Build** for a one-off clean build."
+        },
+        "sage.diagnosticsFormat": {
+          "type": "string",
+          "default": "auto",
+          "enum": [
+            "auto",
+            "json",
+            "human"
+          ],
+          "enumDescriptions": [
+            "Ask the compiler for structured diagnostics when its version supports them (Sage 0.35.0 or newer), otherwise parse the human format.",
+            "Always pass --diagnostics json. Requires Sage 0.35.0 or newer.",
+            "Never pass --diagnostics; parse the human format `file(line,col): error CODE: message`."
+          ],
+          "markdownDescription": "Diagnostics format requested from the compiler when **Run Current File** or the Test Explorer show errors in the Problems panel."
+        }
+      }
+    }
+  },
+  "devDependencies": {
+    "@vscode/vsce": "3.9.2",
+    "vscode-oniguruma": "2.0.1",
+    "vscode-textmate": "9.3.2"
+  },
+  "overrides": {
+    "@vscode/vsce": {
+      "@azure/identity": "4.13.0"
+    },
+    "@azure/msal-node": {
+      "uuid": "11.1.1"
+    }
+  }
+}

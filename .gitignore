@@ -1,2 +1,15 @@
-# The VS Code extension is maintained in its own nested Git repository.
+# Dependencies
+node_modules/
+
+# Packaged extension
+*.vsix
+
+# VS Code test runner
+.vscode-test/
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+
+# Local nested checkout, if present
 /thesampaio-vscode-sage-programming-language/
