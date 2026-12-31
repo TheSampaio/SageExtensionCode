@@ -7,6 +7,7 @@
     { "include": "#native_interop" },
     { "include": "#module_names_green" },
     { "include": "#borrowing" },
+    { "include": "#conditional" },
     { "include": "#method_declarations" },
     { "include": "#keywords_blue" },
     { "include": "#keywords_control_purple" },
@@ -145,6 +146,13 @@
           }
         }
       ]
+    },
+    "conditional": {
+      "begin": "\\?",
+      "end": "(?<!:)(:)(?!:)|(?=[;}])",
+      "beginCaptures": { "0": { "name": "keyword.operator.conditional.sage" } },
+      "endCaptures": { "1": { "name": "keyword.operator.conditional.sage" } },
+      "patterns": [{ "include": "$self" }]
     },
     "borrowing": {
       "patterns": [

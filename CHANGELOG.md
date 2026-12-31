@@ -2,6 +2,15 @@
 
 All notable changes to the Sage VS Code extension are documented here.
 
+## [0.20.0]
+
+### Added
+- Syntax highlighting for Sage 1.1.0-rc.2 conditional expressions (`?:`), including nested
+  expressions, multiline branches, and string interpolation.
+
+### Fixed
+- Clear stale Problems entries when Sage files are deleted or renamed.
+
 ## [0.19.0]
 
 ### Added

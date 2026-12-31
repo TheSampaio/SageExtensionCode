@@ -12,3 +12,4 @@ jsconfig.json
 CLAUDE.md
 **/*.map
 scripts/**
+thesampaio-vscode-sage-programming-language/**

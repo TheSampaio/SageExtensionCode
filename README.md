@@ -9,7 +9,8 @@ documented in the Sage compiler repository.
 - **Syntax highlighting** for Sage (`.sg`) — keywords, memory and unsafe operations
   (`unsafe`, `new`, `delete`; the compiler requires `unsafe` for `new`/`delete`, S133), types (fixed-width + C interop aliases such as `c_int`,
   `c_size_t`, `c_void`), modules, namespaces, strings with interpolation, comments,
-  borrows (`&T`, `&mut T`), native resources, extension methods, and `extern cpp` blocks.
+  borrows (`&T`, `&mut T`), native resources, extension methods, `extern cpp` blocks,
+  and conditional expressions (`condition ? whenTrue : whenFalse`).
 - **Sage file icon** contributed as a language icon. Your chosen file icon theme
   remains active (see [File icons and Material Icon Theme](#file-icons-and-material-icon-theme)).
 - **Run Current File** — the `Sage: Run Current File` command compiles and runs the
@@ -43,12 +44,13 @@ active editor is outside a project, the workspace folders are checked next.
 ## Requirements
 
 The Sage compiler must be available. **Sage 0.37.0 or newer is recommended**; the grammar
-tracks the language as of Sage 0.37.3. Older compilers still run files and tests, and the
+supports conditional expressions introduced in Sage 1.1.0-rc.2. Older compilers still run files and tests, and the
 extension degrades gracefully:
 
 | Feature | Needs Sage |
 |---------|-----------|
 | Run Current File, Test Explorer, highlighting | any version |
+| Compiling conditional expressions (`?:`) | 1.1.0-rc.2 |
 | Structured diagnostics (`--diagnostics json`) | 0.35.0 (older compilers use the human format) |
 | Graphify commands | 0.35.2 |
 | Clean Build, `sage.cleanBeforeRun` (`--clean`) | 0.36.2 |
@@ -566,11 +568,11 @@ Open the **Testing** view and press *Run* — each assertion shows up as an indi
 
 ## Development
 
-The extension source is published in
-[`TheSampaio/SageExtensionCode`, branch `codex/sage-extension`](https://github.com/TheSampaio/SageExtensionCode/tree/codex/sage-extension).
-The existing `main` contains the outer workspace wrapper with an independent
-history. Clone the source branch directly for development; do not add the nested
-local checkout to the wrapper as a Git submodule/gitlink.
+The extension source is on the `main` branch of
+[TheSampaio/SageExtensionCode](https://github.com/TheSampaio/SageExtensionCode).
+Release builds are available as VSIX packages on
+[GitHub Releases](https://github.com/TheSampaio/SageExtensionCode/releases).
+Install a package using **Extensions: Install from VSIX...** in VS Code.
 
 This extension is authored in plain JavaScript, so it runs without a build step.
 Press `F5` in VS Code to launch an Extension Development Host.

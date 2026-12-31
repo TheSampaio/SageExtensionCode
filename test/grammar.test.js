@@ -60,6 +60,30 @@ test("does not parse borrowing inside strings and comments", () => {
   assert.ok(scopesAt("// &mut value", "&").includes("comment.line.double-slash.sage"));
 });
 
+test("highlights nested ternaries without treating namespace or type colons as operators", () => {
+  const line = "var x: i32 = ready ? active ? math::one() : 2 : 3;";
+  const operator = "keyword.operator.conditional.sage";
+  const tokens = grammar.tokenizeLine(line, textmate.INITIAL).tokens;
+  assert.deepEqual(tokens.filter((token) => token.scopes.includes(operator))
+    .map((token) => line.slice(token.startIndex, token.endIndex)), ["?", "?", ":", ":"]);
+  assert.ok(scopesAt(line, "math").includes("entity.name.namespace.sage"));
+});
+
+test("highlights multiline and interpolated ternaries but leaves format colons alone", () => {
+  const operator = "keyword.operator.conditional.sage";
+  const start = grammar.tokenizeLine("var x: i32 = ready ?", textmate.INITIAL);
+  const tail = "  math::one() : 2;";
+  const end = grammar.tokenizeLine(tail, start.ruleStack);
+  assert.deepEqual(end.tokens.filter((token) => token.scopes.includes(operator))
+    .map((token) => tail.slice(token.startIndex, token.endIndex)), [":"]);
+  const interpolation = '$"{ready ? 1 : 2:03d}"';
+  const tokens = grammar.tokenizeLine(interpolation, textmate.INITIAL).tokens;
+  assert.deepEqual(tokens.filter((token) => token.scopes.includes(operator))
+    .map((token) => token.startIndex), [interpolation.indexOf("?"), interpolation.indexOf(":")]);
+  assert.ok(!scopesAt("// ready ? 1 : 2", "?").includes(operator));
+  assert.ok(!scopesAt('var msg: str = "ready ? 1 : 2";', "?").includes(operator));
+});
+
 test("highlights a contextual native resource declaration", () => {
   const line = "resource OwnedFile: FILE* drop fclose;";
   assert.ok(scopesAt(line, "resource").includes("keyword.other.resource.sage"));
